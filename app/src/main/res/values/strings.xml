@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MedApp</string>
+
+    <string name="medicines_title">Medicines</string>
+    <string name="medicines_empty">No medicines yet.\nTap “Add medicine” to start.</string>
+    <string name="add_medicine">Add medicine</string>
+    <string name="edit_medicine">Edit medicine</string>
+    <string name="back">Back</string>
+
+    <string name="status_ended">Ended on %1$s</string>
+    <string name="status_starts">Starts on %1$s</string>
+    <string name="status_until">Until %1$s</string>
+
+    <string name="field_name">Medicine name</string>
+    <string name="field_strength">Strength (optional)</string>
+    <string name="field_dose">Dose, as prescribed</string>
+
+    <string name="section_times">Times every day</string>
+    <string name="add_time">Add a time</string>
+    <string name="remove_time">Remove %1$s</string>
+
+    <string name="section_food">Food note</string>
+    <string name="food_none">No food note</string>
+    <string name="food_before">Before food</string>
+    <string name="food_with">With food</string>
+    <string name="food_after">After food</string>
+    <string name="food_empty_stomach">On an empty stomach</string>
+
+    <string name="section_dates">Dates</string>
+    <string name="start_date">Start date: %1$s</string>
+    <string name="end_date">End date: %1$s</string>
+    <string name="end_date_none">End date: none</string>
+    <string name="clear_end_date">Remove end date</string>
+
+    <string name="error_name">Enter the medicine name</string>
+    <string name="error_dose">Enter the dose from the prescription</string>
+    <string name="error_times">Add at least one time</string>
+    <string name="error_end_date">End date is before the start date</string>
+    <string name="error_check_form">Not saved. Check the items marked above.</string>
+
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="delete_medicine">Delete medicine</string>
+    <string name="delete_title">Delete medicine?</string>
+    <string name="delete_message">%1$s will be removed from the list.</string>
+    <string name="discard">Discard</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_message">Your changes have not been saved.</string>
+</resources>

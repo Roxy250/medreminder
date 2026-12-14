@@ -11,6 +11,7 @@ import com.yourname.medreminder.MedReminderApp
 import com.yourname.medreminder.data.FoodNote
 import com.yourname.medreminder.data.Medicine
 import com.yourname.medreminder.data.MedicineRepository
+import com.yourname.medreminder.reminder.DoseScheduler
 import com.yourname.medreminder.ui.navigation.Routes
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,7 @@ data class EditUiState(
 
 class EditMedicineViewModel(
     private val repository: MedicineRepository,
+    private val scheduler: DoseScheduler,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val id: Long = savedStateHandle[Routes.ARG_ID] ?: 0L
@@ -100,6 +102,8 @@ class EditMedicineViewModel(
             endDate = null,
         )
         viewModelScope.launch {
+            // Notify anything already due before the schedule changes.
+            scheduler.sync()
             repository.save(
                 base.copy(
                     name = form.name.trim(),
@@ -111,6 +115,7 @@ class EditMedicineViewModel(
                 ),
                 form.minutes,
             )
+            scheduler.sync()
             _state.update { it.copy(finished = true) }
         }
     }
@@ -119,7 +124,9 @@ class EditMedicineViewModel(
         if (id == 0L || _state.value.busy) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
+            scheduler.clearNotifications(id)
             repository.delete(id)
+            scheduler.sync()
             _state.update { it.copy(finished = true) }
         }
     }
@@ -128,7 +135,7 @@ class EditMedicineViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MedReminderApp
-                EditMedicineViewModel(app.medicineRepository, createSavedStateHandle())
+                EditMedicineViewModel(app.medicineRepository, app.scheduler, createSavedStateHandle())
             }
         }
     }

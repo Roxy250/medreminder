@@ -1,6 +1,6 @@
 # HANDOFF: Stage 1 (setup, theme, navigation, database, add/edit medicine)
 
-Status: written, NOT yet compiled or tested.
+Status: built and tested by user, 2026-12-14.
 
 ## Files
 - settings.gradle.kts, build.gradle.kts, gradle.properties, gradle/libs.versions.toml, Gradle wrapper
@@ -37,3 +37,38 @@ minSdk 26, targetSdk 37, compileSdk 37.1.
 ## Pending bugs
 - None known. Fill in after testing.
 - Limitation: an unsaved form is lost if Android kills the app in the background.
+
+---
+
+# HANDOFF: Stage 2 (scheduling, notifications, Given button)
+
+Status: written, NOT yet compiled or tested. Version 0.2.0 (code 2).
+
+## New files (paths under app/src/main/java/com/yourname/medreminder/)
+- data/DoseLog.kt
+- reminder/: DoseSchedule.kt, DoseScheduler.kt, DoseNotifier.kt, Receivers.kt
+- ui/medicines/DueCards.kt
+- app/src/main/res/drawable/ic_notification.xml
+
+## Changed files
+AppDatabase.kt, MedicineDao.kt, MedReminderApp.kt, MainActivity.kt, list and edit
+screens/ViewModels, AndroidManifest.xml, strings.xml, libs.versions.toml,
+app/build.gradle.kts (adds androidx.core 1.19.1, DataStore 1.3.0)
+
+## Decisions
+- Database version 2, manual migration 1 to 2 (adds dose_logs).
+- One alarm for the next dose; DoseScheduler.sync() notifies what became due
+  since the last check, then re-arms. Called on app open, alarm, save, delete.
+- setAlarmClock when exact alarms are allowed, otherwise an inexact alarm.
+- Doses more than 12 hours overdue are not notified.
+- Due card in the app (with confirmation) backs up the notification button.
+
+## For Stage 3
+- Reschedule after reboot, app update, clock and time zone changes.
+- Record and show missed doses, including those while the phone was off.
+- Ring after the set time (default 30 min) if not Given.
+- Guided permission screens, including full-screen and battery settings.
+
+## Pending bugs / limitations
+- Reminders stop after a reboot or app update until the app is opened.
+- Scheduling logic (DoseSchedule.kt) has no automated tests yet (Stage 6).

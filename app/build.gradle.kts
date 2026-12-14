@@ -16,8 +16,8 @@ android {
         applicationId = "com.yourname.medreminder"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     buildTypes {
@@ -57,4 +57,6 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
+    implementation(libs.core)
+    implementation(libs.datastore.preferences)
 }

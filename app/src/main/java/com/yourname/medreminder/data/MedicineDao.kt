@@ -14,6 +14,10 @@ interface MedicineDao {
     fun observeAll(): Flow<List<MedicineWithTimes>>
 
     @Transaction
+    @Query("SELECT * FROM medicines WHERE isDeleted = 0")
+    suspend fun getAll(): List<MedicineWithTimes>
+
+    @Transaction
     @Query("SELECT * FROM medicines WHERE id = :id AND isDeleted = 0")
     suspend fun getById(id: Long): MedicineWithTimes?
 

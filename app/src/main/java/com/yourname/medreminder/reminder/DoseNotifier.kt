@@ -1,0 +1,81 @@
+package com.yourname.medreminder.reminder
+
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.text.format.DateFormat
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
+import com.yourname.medreminder.MainActivity
+import com.yourname.medreminder.R
+import com.yourname.medreminder.data.DoseLog
+import com.yourname.medreminder.data.FoodNote
+import com.yourname.medreminder.data.Medicine
+import com.yourname.medreminder.ui.common.labelRes
+import java.util.Date
+
+private const val CHANNEL_ID = "dose_reminders"
+
+class DoseNotifier(private val context: Context) {
+    private val manager = NotificationManagerCompat.from(context)
+
+    fun createChannel() {
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
+                .setName(context.getString(R.string.channel_name))
+                .setDescription(context.getString(R.string.channel_description))
+                .setVibrationEnabled(true)
+                .build(),
+        )
+    }
+
+    fun areEnabled(): Boolean =
+        manager.areNotificationsEnabled() &&
+            manager.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+
+    @SuppressLint("MissingPermission") // Checked by areEnabled().
+    fun show(log: DoseLog, medicine: Medicine) {
+        if (!areEnabled()) return
+        val time = DateFormat.getTimeFormat(context).format(Date(log.scheduledAt))
+        val details = listOfNotNull(
+            medicine.dose,
+            medicine.foodNote.takeIf { it != FoodNote.NONE }?.let { context.getString(it.labelRes) },
+            time,
+        ).joinToString(" · ")
+        val name = listOf(medicine.name, medicine.strength).filter { it.isNotBlank() }.joinToString(" ")
+
+        val open = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        // The unique data URI stops one dose's button from acting on another dose.
+        val given = PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, GivenReceiver::class.java)
+                .setData("medreminder://dose/${log.id}".toUri())
+                .putExtra(GivenReceiver.EXTRA_LOG_ID, log.id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notification_title, name))
+            .setContentText(details)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(details))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(open)
+            .setOnlyAlertOnce(true)
+            .addAction(R.drawable.ic_notification, context.getString(R.string.given), given)
+            .build()
+        manager.notify(log.id.toInt(), notification)
+    }
+
+    fun cancel(logId: Long) = manager.cancel(logId.toInt())
+}

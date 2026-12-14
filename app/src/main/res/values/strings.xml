@@ -49,4 +49,15 @@
     <string name="discard">Discard</string>
     <string name="discard_title">Discard changes?</string>
     <string name="discard_message">Your changes have not been saved.</string>
+
+    <string name="channel_name">Dose reminders</string>
+    <string name="channel_description">Reminds you when a medicine is due</string>
+    <string name="notification_title">Time for %1$s</string>
+    <string name="given">Given</string>
+    <string name="due_title">Due %1$s, %2$s</string>
+    <string name="confirm_given_title">Mark as given?</string>
+    <string name="confirm_given_message">%1$s, due at %2$s</string>
+    <string name="need_notifications">Reminders cannot appear until notifications are allowed.</string>
+    <string name="need_exact_alarms">Reminders may be late until exact alarms are allowed.</string>
+    <string name="allow">Allow</string>
 </resources>

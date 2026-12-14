@@ -1,7 +1,6 @@
 package com.yourname.medreminder.ui.medicines
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +37,8 @@ import com.yourname.medreminder.ui.common.labelRes
 import com.yourname.medreminder.ui.common.rememberTimeFormatter
 import java.time.LocalDate
 
+private const val DUE_VISIBLE_MILLIS = 12 * 60 * 60 * 1000L
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MedicineListScreen(
@@ -47,9 +47,12 @@ fun MedicineListScreen(
     viewModel: MedicineListViewModel = viewModel(factory = MedicineListViewModel.Factory),
 ) {
     val medicines by viewModel.medicines.collectAsStateWithLifecycle()
+    val pending by viewModel.pending.collectAsStateWithLifecycle()
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
     var today by remember { mutableStateOf(LocalDate.now().toEpochDay()) }
     LifecycleResumeEffect(Unit) {
         today = LocalDate.now().toEpochDay()
+        now = System.currentTimeMillis()
         onPauseOrDispose { }
     }
 
@@ -63,29 +66,30 @@ fun MedicineListScreen(
             )
         },
     ) { padding ->
-        val list = medicines
-        if (list == null) return@Scaffold
-        if (list.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.medicines_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
+        val list = medicines ?: return@Scaffold
+        val due = pending.filter { it.scheduledAt > now - DUE_VISIBLE_MILLIS }.sortedBy { it.scheduledAt }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            // Extra space so the add button never covers the last card.
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "permissions") { PermissionCards() }
+            items(due, key = { "due-${it.id}" }) { log ->
+                DueCard(log, onGiven = { viewModel.markGiven(log.id) })
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                // Extra space so the add button never covers the last card.
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(list, key = { it.medicine.id }) { item ->
-                    MedicineCard(item, today, onClick = { onOpen(item.medicine.id) })
+            if (list.isEmpty()) {
+                item(key = "empty") {
+                    Text(
+                        text = stringResource(R.string.medicines_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                    )
                 }
+            }
+            items(list, key = { "medicine-${it.medicine.id}" }) { item ->
+                MedicineCard(item, today, onClick = { onOpen(item.medicine.id) })
             }
         }
     }

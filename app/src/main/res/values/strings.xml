@@ -13,11 +13,10 @@
     <string name="status_until">Until %1$s</string>
 
     <string name="field_name">Medicine name</string>
-    <string name="field_strength">Strength (optional)</string>
-    <string name="field_dose">Dose, as prescribed</string>
+    <string name="field_strength">Strength (on the pack)</string>
 
-    <string name="section_times">Times every day</string>
-    <string name="add_time">Add a time</string>
+    <string name="section_times">When, every day</string>
+    <string name="add_time">Other time</string>
     <string name="remove_time">Remove %1$s</string>
 
     <string name="section_food">Food note</string>
@@ -34,7 +33,6 @@
     <string name="clear_end_date">Remove end date</string>
 
     <string name="error_name">Enter the medicine name</string>
-    <string name="error_dose">Enter the dose from the prescription</string>
     <string name="error_times">Add at least one time</string>
     <string name="error_end_date">End date is before the start date</string>
     <string name="error_check_form">Not saved. Check the items marked above.</string>
@@ -60,4 +58,60 @@
     <string name="need_notifications">Reminders cannot appear until notifications are allowed.</string>
     <string name="need_exact_alarms">Reminders may be late until exact alarms are allowed.</string>
     <string name="allow">Allow</string>
+
+    <string name="section_amount">Amount each time, as prescribed</string>
+    <string name="field_amount">How many</string>
+    <string name="old_dose">Saved earlier as “%1$s”. Please enter it again below.</string>
+    <string name="error_amount">Enter a number from the prescription</string>
+    <string name="error_number">Enter a number</string>
+    <string name="no_unit">Unit</string>
+    <string name="time_morning">Morning</string>
+    <string name="time_afternoon">Afternoon</string>
+    <string name="time_night">Night</string>
+    <string name="section_stock">Stock (optional)</string>
+    <string name="field_stock">Amount you have now</string>
+    <string name="field_refill">Remind me to buy when this many are left</string>
+    <string name="stock_channel_name">Buy medicine reminders</string>
+    <string name="stock_title">Buy %1$s</string>
+    <string name="stock_left">%1$s left</string>
+    <string name="stock_buy">%1$s. Buy more.</string>
+
+    <string name="form_name_tablet">tablet</string>
+    <string name="form_name_capsule">capsule</string>
+    <string name="form_name_ml">ml</string>
+    <string name="form_name_drop">drop</string>
+    <string name="form_name_puff">puff</string>
+    <string name="form_name_unit">unit</string>
+    <plurals name="form_tablet">
+        <item quantity="one">%1$s tablet</item>
+        <item quantity="other">%1$s tablets</item>
+    </plurals>
+    <plurals name="form_capsule">
+        <item quantity="one">%1$s capsule</item>
+        <item quantity="other">%1$s capsules</item>
+    </plurals>
+    <plurals name="form_ml">
+        <item quantity="one">%1$s ml</item>
+        <item quantity="other">%1$s ml</item>
+    </plurals>
+    <plurals name="form_drop">
+        <item quantity="one">%1$s drop</item>
+        <item quantity="other">%1$s drops</item>
+    </plurals>
+    <plurals name="form_puff">
+        <item quantity="one">%1$s puff</item>
+        <item quantity="other">%1$s puffs</item>
+    </plurals>
+    <plurals name="form_unit">
+        <item quantity="one">%1$s unit</item>
+        <item quantity="other">%1$s units</item>
+    </plurals>
+    <string-array name="strength_units" translatable="false">
+        <item>mg</item>
+        <item>mcg</item>
+        <item>g</item>
+        <item>ml</item>
+        <item>IU</item>
+        <item>%</item>
+    </string-array>
 </resources>

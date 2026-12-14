@@ -14,15 +14,23 @@ import com.yourname.medreminder.R
 import com.yourname.medreminder.data.DoseLog
 import com.yourname.medreminder.data.FoodNote
 import com.yourname.medreminder.data.Medicine
+import com.yourname.medreminder.ui.common.formatAmount
 import com.yourname.medreminder.ui.common.labelRes
 import java.util.Date
 
 private const val CHANNEL_ID = "dose_reminders"
+private const val STOCK_CHANNEL_ID = "stock_reminders"
+private const val STOCK_TAG = "stock"
 
 class DoseNotifier(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
 
     fun createChannel() {
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(STOCK_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(context.getString(R.string.stock_channel_name))
+                .build(),
+        )
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(context.getString(R.string.channel_name))
@@ -77,5 +85,30 @@ class DoseNotifier(private val context: Context) {
         manager.notify(log.id.toInt(), notification)
     }
 
+    @SuppressLint("MissingPermission") // Checked below.
+    fun showLowStock(medicine: Medicine) {
+        val stock = medicine.stock ?: return
+        val form = medicine.doseForm ?: return
+        if (!manager.areNotificationsEnabled()) return
+        val open = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, STOCK_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.stock_title, medicine.name))
+            .setContentText(
+                context.getString(R.string.stock_left, formatAmount(context.resources, stock, form)),
+            )
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(STOCK_TAG, medicine.id.toInt(), notification)
+    }
+
     fun cancel(logId: Long) = manager.cancel(logId.toInt())
+
+    fun cancelLowStock(medicineId: Long) = manager.cancel(STOCK_TAG, medicineId.toInt())
 }

@@ -72,3 +72,16 @@ app/build.gradle.kts (adds androidx.core 1.19.1, DataStore 1.3.0)
 ## Pending bugs / limitations
 - Reminders stop after a reboot or app update until the app is opened.
 - Scheduling logic (DoseSchedule.kt) has no automated tests yet (Stage 6).
+
+---
+
+# HANDOFF: Stage 2 update (version 0.3.0)
+
+Status: written, NOT yet compiled or tested.
+
+- Database version 3 (doseAmount, doseForm, stock, refillAt).
+- Strength is a number plus unit; amount each time is a number plus form.
+- Morning 8:00, Afternoon 12:00, Night 20:00 shortcuts, plus other times.
+- Optional stock: reduced on Given; reminder at or below the chosen number.
+- Open question: should a slot's 2-hour window (e.g. 8-10) replace the
+  30-minute delay before the Stage 3 alarm?

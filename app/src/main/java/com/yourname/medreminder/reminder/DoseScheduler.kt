@@ -72,14 +72,21 @@ class DoseScheduler(
     }
 
     suspend fun markGiven(logId: Long) {
-        logs.markGiven(logId, System.currentTimeMillis())
+        val given = logs.give(logId, System.currentTimeMillis())
         notifier.cancel(logId)
+        if (!given) return
+        val medicineId = logs.medicineIdOf(logId) ?: return
+        val medicine = medicines.getById(medicineId)?.medicine ?: return
+        if (medicine.isLowStock) notifier.showLowStock(medicine)
     }
 
     /** Removes notifications still showing for a medicine that is being deleted. */
     suspend fun clearNotifications(medicineId: Long) {
         logs.pendingIds(medicineId).forEach(notifier::cancel)
+        notifier.cancelLowStock(medicineId)
     }
+
+    fun clearLowStock(medicineId: Long) = notifier.cancelLowStock(medicineId)
 
     private fun setAlarm(at: Long?) {
         val operation = PendingIntent.getBroadcast(

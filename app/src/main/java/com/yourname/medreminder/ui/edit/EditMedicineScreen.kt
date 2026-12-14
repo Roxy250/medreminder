@@ -1,7 +1,10 @@
 package com.yourname.medreminder.ui.edit
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -13,10 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,26 +39,39 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yourname.medreminder.R
+import com.yourname.medreminder.data.DoseForm
 import com.yourname.medreminder.data.FoodNote
 import com.yourname.medreminder.ui.common.formatDate
 import com.yourname.medreminder.ui.common.labelRes
+import com.yourname.medreminder.ui.common.nameRes
 import com.yourname.medreminder.ui.common.rememberTimeFormatter
 
 private enum class Dialog { NONE, TIME, START_DATE, END_DATE, DELETE, DISCARD }
 
 private val ButtonHeight = 56.dp
+
+/** Shortcuts only. Nothing is selected until the user chooses it. */
+private enum class TimePreset(val minute: Int, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    MORNING(8 * 60, R.string.time_morning, R.drawable.ic_morning),
+    AFTERNOON(12 * 60, R.string.time_afternoon, R.drawable.ic_noon),
+    NIGHT(20 * 60, R.string.time_night, R.drawable.ic_night),
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,22 +123,80 @@ fun EditMedicineScreen(
                 label = stringResource(R.string.field_name),
                 error = if (state.showErrors && state.nameMissing) stringResource(R.string.error_name) else null,
             )
-            FormField(
-                value = form.strength,
-                onChange = { value -> viewModel.edit { it.copy(strength = value) } },
-                label = stringResource(R.string.field_strength),
-                error = null,
-            )
-            FormField(
-                value = form.dose,
-                onChange = { value -> viewModel.edit { it.copy(dose = value) } },
-                label = stringResource(R.string.field_dose),
-                error = if (state.showErrors && state.doseMissing) stringResource(R.string.error_dose) else null,
-            )
+            val units = stringArrayResource(R.array.strength_units).toList()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FormField(
+                    value = form.strength,
+                    onChange = { value -> viewModel.edit { it.copy(strength = value) } },
+                    label = stringResource(R.string.field_strength),
+                    error = null,
+                    keyboard = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f),
+                )
+                Choice(
+                    selected = form.strengthUnit.ifEmpty { stringResource(R.string.no_unit) },
+                    options = units,
+                    label = { it },
+                    onSelect = { unit -> viewModel.edit { it.copy(strengthUnit = unit) } },
+                )
+            }
+
+            SectionTitle(stringResource(R.string.section_amount))
+            val oldDose = state.savedDose.takeIf { !state.isNew && state.original.amount.isEmpty() }
+            if (oldDose != null) {
+                Text(stringResource(R.string.old_dose, oldDose), style = MaterialTheme.typography.bodyLarge)
+            }
+            val resources = LocalContext.current.resources
+            val formNames = DoseForm.entries.associateWith { resources.getString(it.nameRes) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FormField(
+                    value = form.amount,
+                    onChange = { value -> viewModel.edit { it.copy(amount = value) } },
+                    label = stringResource(R.string.field_amount),
+                    error = if (state.showErrors && state.amountInvalid) {
+                        stringResource(R.string.error_amount)
+                    } else {
+                        null
+                    },
+                    keyboard = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f),
+                )
+                Choice(
+                    selected = formNames.getValue(form.doseForm),
+                    options = DoseForm.entries,
+                    label = { formNames.getValue(it) },
+                    onSelect = { choice -> viewModel.edit { it.copy(doseForm = choice) } },
+                )
+            }
 
             SectionTitle(stringResource(R.string.section_times))
             val formatTime = rememberTimeFormatter()
-            form.minutes.forEach { minute ->
+            TimePreset.entries.forEach { preset ->
+                val selected = preset.minute in form.minutes
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .toggleable(
+                            value = selected,
+                            role = Role.Checkbox,
+                            onValueChange = { on ->
+                                if (on) viewModel.addTime(preset.minute) else viewModel.removeTime(preset.minute)
+                            },
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(painterResource(preset.icon), contentDescription = null)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(preset.label), style = MaterialTheme.typography.titleMedium)
+                        Text(formatTime(preset.minute), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Checkbox(checked = selected, onCheckedChange = null)
+                }
+            }
+            val presetMinutes = TimePreset.entries.map { it.minute }
+            form.minutes.filter { it !in presetMinutes }.forEach { minute ->
                 val time = formatTime(minute)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(time, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -129,6 +207,22 @@ fun EditMedicineScreen(
             }
             if (state.showErrors && state.timesMissing) ErrorText(stringResource(R.string.error_times))
             WideOutlinedButton(stringResource(R.string.add_time)) { dialog = Dialog.TIME }
+
+            SectionTitle(stringResource(R.string.section_stock))
+            FormField(
+                value = form.stock,
+                onChange = { value -> viewModel.edit { it.copy(stock = value) } },
+                label = stringResource(R.string.field_stock),
+                error = if (state.stockInvalid) stringResource(R.string.error_number) else null,
+                keyboard = KeyboardType.Decimal,
+            )
+            FormField(
+                value = form.refillAt,
+                onChange = { value -> viewModel.edit { it.copy(refillAt = value) } },
+                label = stringResource(R.string.field_refill),
+                error = if (state.refillInvalid) stringResource(R.string.error_number) else null,
+                keyboard = KeyboardType.Decimal,
+            )
 
             SectionTitle(stringResource(R.string.section_food))
             Column(Modifier.selectableGroup()) {
@@ -225,18 +319,47 @@ fun EditMedicineScreen(
 }
 
 @Composable
-private fun FormField(value: String, onChange: (String) -> Unit, label: String, error: String?) {
+private fun FormField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    error: String?,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    keyboard: KeyboardType = KeyboardType.Text,
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         isError = error != null,
         supportingText = error?.let { message -> { Text(message) } },
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            keyboardType = keyboard,
+        ),
         textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
     )
+}
+
+/** A button that opens a short list to pick from. */
+@Composable
+private fun <T> Choice(selected: String, options: List<T>, label: (T) -> String, onSelect: (T) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.padding(top = 8.dp)) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.heightIn(min = ButtonHeight)) {
+            Text(selected)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(label(option), style = MaterialTheme.typography.bodyLarge) },
+                    onClick = { onSelect(option); open = false },
+                )
+            }
+        }
+    }
 }
 
 @Composable

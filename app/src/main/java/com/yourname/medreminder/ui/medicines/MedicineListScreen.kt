@@ -22,6 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -32,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yourname.medreminder.R
 import com.yourname.medreminder.data.FoodNote
 import com.yourname.medreminder.data.MedicineWithTimes
+import com.yourname.medreminder.ui.common.formatAmount
 import com.yourname.medreminder.ui.common.formatDate
 import com.yourname.medreminder.ui.common.labelRes
 import com.yourname.medreminder.ui.common.rememberTimeFormatter
@@ -120,6 +123,19 @@ private fun MedicineCard(item: MedicineWithTimes, today: Long, onClick: () -> Un
             )
             if (medicine.foodNote != FoodNote.NONE) {
                 Text(stringResource(medicine.foodNote.labelRes), style = MaterialTheme.typography.bodyMedium)
+            }
+            val stock = medicine.stock
+            val form = medicine.doseForm
+            if (stock != null && form != null) {
+                val left = stringResource(
+                    R.string.stock_left,
+                    formatAmount(LocalContext.current.resources, stock, form),
+                )
+                Text(
+                    text = if (medicine.isLowStock) stringResource(R.string.stock_buy, left) else left,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (medicine.isLowStock) MaterialTheme.colorScheme.error else Color.Unspecified,
+                )
             }
             when {
                 end != null && end < today ->

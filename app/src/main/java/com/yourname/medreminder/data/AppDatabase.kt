@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 // Never use destructive migration: losing medicines would mean missed doses.
-@Database(entities = [Medicine::class, DoseTime::class, DoseLog::class], version = 2, exportSchema = true)
+@Database(entities = [Medicine::class, DoseTime::class, DoseLog::class], version = 3, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun medicineDao(): MedicineDao
     abstract fun doseLogDao(): DoseLogDao
@@ -30,11 +30,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `doseAmount` REAL")
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `doseForm` TEXT")
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `stock` REAL")
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `refillAt` REAL")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
                 "medreminder.db",
-            ).addMigrations(MIGRATION_1_2).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }

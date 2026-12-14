@@ -7,6 +7,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -36,7 +37,26 @@ interface DoseLogDao {
     suspend fun insert(log: DoseLog): Long
 
     @Query("UPDATE dose_logs SET givenAt = :at WHERE id = :id AND givenAt IS NULL")
-    suspend fun markGiven(id: Long, at: Long)
+    suspend fun markGiven(id: Long, at: Long): Int
+
+    // updatedAt is left alone: it marks when the schedule was last edited.
+    @Query(
+        "UPDATE medicines SET stock = MAX(stock - doseAmount, 0) " +
+            "WHERE id = (SELECT medicineId FROM dose_logs WHERE id = :logId) " +
+            "AND stock IS NOT NULL AND doseAmount IS NOT NULL",
+    )
+    suspend fun takeFromStock(logId: Long)
+
+    @Query("SELECT medicineId FROM dose_logs WHERE id = :logId")
+    suspend fun medicineIdOf(logId: Long): Long?
+
+    /** Marks the dose and reduces stock together, only once per dose. */
+    @Transaction
+    suspend fun give(logId: Long, at: Long): Boolean {
+        if (markGiven(logId, at) == 0) return false
+        takeFromStock(logId)
+        return true
+    }
 
     @Query(
         "SELECT dose_logs.* FROM dose_logs " +

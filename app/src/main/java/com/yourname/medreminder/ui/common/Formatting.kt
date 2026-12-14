@@ -1,6 +1,8 @@
 package com.yourname.medreminder.ui.common
 
+import android.content.res.Resources
 import android.text.format.DateFormat
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,7 +13,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.yourname.medreminder.R
+import com.yourname.medreminder.data.DoseForm
 import com.yourname.medreminder.data.FoodNote
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -49,6 +54,36 @@ fun formatDate(epochDay: Long): String {
     return LocalDate.ofEpochDay(epochDay)
         .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
 }
+
+/** 1.0 becomes "1", 0.5 stays "0.5". */
+fun formatNumber(value: Double): String =
+    BigDecimal.valueOf(value).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
+/** For example "1 tablet", "0.5 tablets" or "5 ml". */
+fun formatAmount(resources: Resources, amount: Double, form: DoseForm): String =
+    resources.getQuantityString(form.pluralRes, if (amount == 1.0) 1 else 2, formatNumber(amount))
+
+@get:PluralsRes
+val DoseForm.pluralRes: Int
+    get() = when (this) {
+        DoseForm.TABLET -> R.plurals.form_tablet
+        DoseForm.CAPSULE -> R.plurals.form_capsule
+        DoseForm.ML -> R.plurals.form_ml
+        DoseForm.DROP -> R.plurals.form_drop
+        DoseForm.PUFF -> R.plurals.form_puff
+        DoseForm.UNIT -> R.plurals.form_unit
+    }
+
+@get:StringRes
+val DoseForm.nameRes: Int
+    get() = when (this) {
+        DoseForm.TABLET -> R.string.form_name_tablet
+        DoseForm.CAPSULE -> R.string.form_name_capsule
+        DoseForm.ML -> R.string.form_name_ml
+        DoseForm.DROP -> R.string.form_name_drop
+        DoseForm.PUFF -> R.string.form_name_puff
+        DoseForm.UNIT -> R.string.form_name_unit
+    }
 
 @get:StringRes
 val FoodNote.labelRes: Int

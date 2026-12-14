@@ -3,7 +3,11 @@ package com.yourname.medreminder.ui.edit
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +36,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -45,12 +50,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -171,28 +178,25 @@ fun EditMedicineScreen(
 
             SectionTitle(stringResource(R.string.section_times))
             val formatTime = rememberTimeFormatter()
-            TimePreset.entries.forEach { preset ->
-                val selected = preset.minute in form.minutes
+            // With very large text, three side by side would break words, so they stack.
+            if (LocalDensity.current.fontScale > 1.3f) {
+                TimePreset.entries.forEach { preset ->
+                    PresetButton(preset, preset.minute in form.minutes, formatTime(preset.minute), viewModel, Modifier.fillMaxWidth())
+                }
+            } else {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 64.dp)
-                        .toggleable(
-                            value = selected,
-                            role = Role.Checkbox,
-                            onValueChange = { on ->
-                                if (on) viewModel.addTime(preset.minute) else viewModel.removeTime(preset.minute)
-                            },
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(painterResource(preset.icon), contentDescription = null)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(preset.label), style = MaterialTheme.typography.titleMedium)
-                        Text(formatTime(preset.minute), style = MaterialTheme.typography.bodyMedium)
+                    TimePreset.entries.forEach { preset ->
+                        PresetButton(
+                            preset,
+                            preset.minute in form.minutes,
+                            formatTime(preset.minute),
+                            viewModel,
+                            Modifier.weight(1f).fillMaxHeight(),
+                        )
                     }
-                    Checkbox(checked = selected, onCheckedChange = null)
                 }
             }
             val presetMinutes = TimePreset.entries.map { it.minute }
@@ -358,6 +362,40 @@ private fun <T> Choice(selected: String, options: List<T>, label: (T) -> String,
                     onClick = { onSelect(option); open = false },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PresetButton(
+    preset: TimePreset,
+    selected: Boolean,
+    time: String,
+    viewModel: EditMedicineViewModel,
+    modifier: Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.toggleable(
+            value = selected,
+            role = Role.Checkbox,
+            onValueChange = { on ->
+                if (on) viewModel.addTime(preset.minute) else viewModel.removeTime(preset.minute)
+            },
+        ),
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) colors.primaryContainer else colors.surface,
+        border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) colors.primary else colors.outline),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(painterResource(preset.icon), contentDescription = null)
+            Text(stringResource(preset.label), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text(time, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+            Checkbox(checked = selected, onCheckedChange = null)
         }
     }
 }

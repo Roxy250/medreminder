@@ -83,5 +83,7 @@ Status: written, NOT yet compiled or tested.
 - Strength is a number plus unit; amount each time is a number plus form.
 - Morning 8:00, Afternoon 12:00, Night 20:00 shortcuts, plus other times.
 - Optional stock: reduced on Given; reminder at or below the chosen number.
-- Open question: should a slot's 2-hour window (e.g. 8-10) replace the
-  30-minute delay before the Stage 3 alarm?
+- 0.3.1: Morning/Afternoon/Night buttons side by side (stacked for large text).
+- Decided for Stage 3: alarm 30 min before a window ends (9:30, 13:30, 21:30).
+  Assumed for other times: 30 min after the dose time.
+- Medicine search: assessed only, not implemented. Awaiting decision.

@@ -36,3 +36,10 @@ fun Schedule.nextAfter(after: Long, zone: ZoneId): Long? {
         .filter { it > after }
         .minOrNull()
 }
+
+/** Minutes after the dose time at which the alarm rings. */
+fun alarmDelayMinutes(minuteOfDay: Int, otherTimesDelay: Int): Int = when (minuteOfDay) {
+    // Morning, Afternoon and Night are 2-hour windows: ring 30 minutes before the end.
+    8 * 60, 12 * 60, 20 * 60 -> 90
+    else -> otherTimesDelay
+}

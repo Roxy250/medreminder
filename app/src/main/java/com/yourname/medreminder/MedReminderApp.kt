@@ -14,11 +14,12 @@ class MedReminderApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val database by lazy { AppDatabase.create(this) }
-    val medicineRepository by lazy { MedicineRepository(database.medicineDao()) }
+    val medicineRepository by lazy { MedicineRepository(database.medicineDao(), database.stockDao()) }
     val doseLogDao by lazy { database.doseLogDao() }
+    val stockDao by lazy { database.stockDao() }
     val notifier by lazy { DoseNotifier(this) }
     val scheduler by lazy {
-        DoseScheduler(this, database.medicineDao(), database.doseLogDao(), notifier)
+        DoseScheduler(this, database.medicineDao(), database.doseLogDao(), database.stockDao(), notifier)
     }
 
     override fun onCreate() {

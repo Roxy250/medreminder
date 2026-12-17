@@ -1,0 +1,164 @@
+# Common generic medicine names, one per line. Names only. Add more as needed.
+acarbose
+acetazolamide
+acyclovir
+albendazole
+alendronate
+allopurinol
+amiodarone
+amitriptyline
+amlodipine
+amoxicillin
+amoxicillin + clavulanic acid
+ampicillin
+anastrozole
+apixaban
+aripiprazole
+aspirin
+atenolol
+atorvastatin
+azathioprine
+azithromycin
+baclofen
+beclometasone
+bisoprolol
+budesonide
+calcium carbonate
+captopril
+carbamazepine
+carbidopa + levodopa
+carvedilol
+cefixime
+cefuroxime
+cephalexin
+cetirizine
+chlorpheniramine
+chlorthalidone
+ciprofloxacin
+citalopram
+clarithromycin
+clindamycin
+clonazepam
+clonidine
+clopidogrel
+clotrimazole
+colchicine
+dapagliflozin
+deflazacort
+dexamethasone
+diazepam
+diclofenac
+digoxin
+diltiazem
+domperidone
+donepezil
+doxazosin
+doxycycline
+empagliflozin
+enalapril
+escitalopram
+esomeprazole
+ezetimibe
+famotidine
+fenofibrate
+ferrous sulfate (iron)
+fexofenadine
+finasteride
+fluconazole
+fluoxetine
+folic acid
+furosemide
+gabapentin
+gliclazide
+glimepiride
+glipizide
+glyceryl trinitrate
+haloperidol
+hydrochlorothiazide
+hydrocortisone
+hydroxychloroquine
+hydroxyzine
+ibuprofen
+indapamide
+insulin aspart
+insulin glargine
+insulin human (regular)
+ipratropium
+irbesartan
+isosorbide mononitrate
+ivermectin
+ketoconazole
+labetalol
+lactulose
+lamotrigine
+lansoprazole
+letrozole
+levetiracetam
+levocetirizine
+levofloxacin
+levothyroxine
+linagliptin
+lisinopril
+loperamide
+loratadine
+lorazepam
+losartan
+mefenamic acid
+memantine
+metformin
+methotrexate
+methyldopa
+methylprednisolone
+metoclopramide
+metoprolol
+metronidazole
+mirtazapine
+montelukast
+nebivolol
+nifedipine
+nitrofurantoin
+olanzapine
+olmesartan
+omeprazole
+ondansetron
+oral rehydration salts
+oxcarbazepine
+pantoprazole
+paracetamol (acetaminophen)
+perindopril
+phenytoin
+pioglitazone
+potassium chloride
+pravastatin
+prednisolone
+prednisone
+pregabalin
+promethazine
+propranolol
+quetiapine
+rabeprazole
+ramipril
+risperidone
+rivaroxaban
+rosuvastatin
+salbutamol (albuterol)
+sertraline
+simvastatin
+sitagliptin
+sodium valproate
+spironolactone
+sulfamethoxazole + trimethoprim
+tamsulosin
+telmisartan
+terbinafine
+ticagrelor
+tizanidine
+tranexamic acid
+trimetazidine
+valsartan
+vildagliptin
+vitamin B12 (cyanocobalamin)
+vitamin C (ascorbic acid)
+vitamin D3 (cholecalciferol)
+warfarin
+zinc sulfate

@@ -21,6 +21,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.math.abs
 
 /** Re-read on resume, so changing the phone's 12/24-hour setting takes effect. */
 @Composable
@@ -62,6 +63,23 @@ fun formatNumber(value: Double): String =
 /** For example "1 tablet", "0.5 tablets" or "5 ml". */
 fun formatAmount(resources: Resources, amount: Double, form: DoseForm): String =
     resources.getQuantityString(form.pluralRes, if (amount == 1.0) 1 else 2, formatNumber(amount))
+
+/** For example "+2 tablets" or "\u22122 tablets". */
+fun formatSignedAmount(resources: Resources, delta: Double, form: DoseForm): String {
+    val text = formatAmount(resources, abs(delta), form)
+    return when {
+        delta > 0 -> "+$text"
+        delta < 0 -> "\u2212$text"
+        else -> text
+    }
+}
+
+fun daysLeftText(resources: Resources, days: Int): String =
+    if (days <= 0) {
+        resources.getString(R.string.days_left_less)
+    } else {
+        resources.getQuantityString(R.plurals.days_left, days, days)
+    }
 
 @get:PluralsRes
 val DoseForm.pluralRes: Int

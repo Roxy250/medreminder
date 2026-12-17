@@ -19,9 +19,28 @@ private fun BroadcastReceiver.runAsync(context: Context, work: suspend MedRemind
     }
 }
 
-/** Runs when a dose is due, and when the exact alarm permission is granted. */
+/** Runs when something is due, and when the exact alarm permission is granted. */
 class AlarmReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = runAsync(context) { scheduler.sync() }
+    override fun onReceive(context: Context, intent: Intent) {
+        val test = intent.getBooleanExtra(EXTRA_TEST, false)
+        runAsync(context) { if (test) notifier.showTestAlarm() else scheduler.sync() }
+    }
+
+    companion object {
+        const val EXTRA_TEST = "test"
+    }
+}
+
+/** Sets the alarm again after a restart, app update, or clock or time zone change. */
+class SystemReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val restore = when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> true
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> false
+            else -> return
+        }
+        runAsync(context) { scheduler.sync(restore) }
+    }
 }
 
 /** The "Given" button on a notification. */
@@ -35,4 +54,9 @@ class GivenReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_LOG_ID = "log_id"
     }
+}
+
+/** The "Snooze" button on the alarm notification. */
+class SnoozeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = runAsync(context) { scheduler.snooze() }
 }

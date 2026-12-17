@@ -87,3 +87,58 @@ Status: written, NOT yet compiled or tested.
 - Decided for Stage 3: alarm 30 min before a window ends (9:30, 13:30, 21:30).
   Assumed for other times: 30 min after the dose time.
 - Medicine search: assessed only, not implemented. Awaiting decision.
+
+---
+
+# HANDOFF: Stage 3 (alarm, restart handling, permissions). Version 0.4.0
+
+Stage 2 passed user testing on 2026-12-14. Stage 3: NOT yet compiled or tested.
+
+## New files
+- ui/alarm/AlarmActivity.kt, ui/setup/SetupScreen.kt
+## Changed files
+DoseLog.kt, AppDatabase.kt (v4), DoseSchedule.kt, DoseScheduler.kt, DoseNotifier.kt,
+Receivers.kt, DueCards.kt, MedicineListScreen.kt, AppNavHost.kt, manifest, strings.
+
+## Decisions
+- Alarm: 90 min after 8:00, 12:00, 20:00; otherwise the chosen delay (default 30).
+- Rings up to 3 times, 10 minutes apart; each ring stops after 5 minutes.
+- Ringing is a looping alarm-volume notification with a full-screen screen
+  (no foreground service).
+- Alarm more than 1 hour overdue (phone off): quiet "Not marked" notice.
+- Missed doses are recorded up to 30 days back.
+- Test alarm button on the setup screen.
+
+## Pending / limitations
+- History screen is Stage 4. Medicine search (CDCI) awaiting decision.
+- After a restart, alarms resume only once the phone has been unlocked.
+- A force-stopped app gets no alarms until opened again.
+- Play Console declaration needed for full-screen alarms (Stage 6).
+
+0.4.1 (code review, not compiled): Setup now opens settings when an alert type is
+off; deleting a medicine stops its ringing alarm; a new alarm replaces a test
+alarm screen.
+
+## Inventory update (0.5.0, database version 5)
+Not compiled or tested yet. Stage 3 (0.4.1) is also still untested.
+
+Files new: `data/StockEntry.kt` (ledger entity + `StockDao`), `ui/edit/GenericNames.kt`, `res/raw/generic_names.txt`,
+`ui/detail/MedicineDetailScreen.kt`, `ui/detail/MedicineDetailViewModel.kt`.
+Files changed: `data/{Medicine,DoseLog,AppDatabase,MedicineDao,MedicineRepository}.kt`, `MedReminderApp.kt`,
+`reminder/DoseScheduler.kt`, `ui/edit/{EditMedicineScreen,EditMedicineViewModel}.kt`, `ui/navigation/AppNavHost.kt`,
+`ui/medicines/MedicineListScreen.kt`, `ui/common/Formatting.kt`, `res/values/strings.xml`, `app/build.gradle.kts`.
+Notifications and alarm code is unchanged, except that stock is now taken when a dose falls due.
+
+Decisions
+- A dose is assumed given when it falls due: the log row and the stock deduction are written in one transaction (`StockDao.recordDue`), once per dose.
+- "Given" now only confirms (`givenAt`). "Not given" (`undoneAt`) puts back exactly what was taken. "Given after all" reverses that.
+- `stock_entries` is append-only. Every stock change (start, dose, undo, count) adds a row and balances always equal `medicines.stock`.
+- Editing a medicine never changes stock (`MedicineDao.save` keeps the stored value). Starting stock is typed only when adding. Later changes use "Count stock" on the details screen.
+- A count shows app-calculated vs counted and the difference. Updating adds an ADJUSTMENT row; a matching count adds a zero-change row.
+- No separate "refill" action: a new purchase is entered by counting what you have.
+- Migration 4→5 adds `genericName`, `undoneAt`, `stock_entries`, and writes an INITIAL entry for every medicine that already had stock. Doses recorded before v5 have no ledger row, so undoing them returns nothing.
+- Deductions stop at zero. Days left = floor(stock / (dose x times per day)). A card is highlighted at or below the buy-reminder level, or with 3 days or less left.
+- Generic names: `res/raw/generic_names.txt`, one name per line, generic names only; add lines to expand. Brand name = the Name field.
+
+Pending
+- Compile and test (see checklist in chat). Medicine search with CDCI stays in Stage 4.

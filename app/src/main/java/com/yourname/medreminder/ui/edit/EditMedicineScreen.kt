@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -130,6 +131,24 @@ fun EditMedicineScreen(
                 label = stringResource(R.string.field_name),
                 error = if (state.showErrors && state.nameMissing) stringResource(R.string.error_name) else null,
             )
+            FormField(
+                value = form.genericName,
+                onChange = { value -> viewModel.edit { it.copy(genericName = value) } },
+                label = stringResource(R.string.field_generic),
+                error = null,
+            )
+            val context = LocalContext.current
+            val genericNames by produceState(emptyList<String>(), context) { value = GenericNames.load(context) }
+            GenericNames.search(genericNames, form.genericName).forEach { suggestion ->
+                TextButton(
+                    onClick = {
+                        viewModel.edit { f -> f.copy(genericName = suggestion, name = f.name.ifBlank { suggestion }) }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
+                ) {
+                    Text(suggestion, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
             val units = stringArrayResource(R.array.strength_units).toList()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FormField(
@@ -213,13 +232,17 @@ fun EditMedicineScreen(
             WideOutlinedButton(stringResource(R.string.add_time)) { dialog = Dialog.TIME }
 
             SectionTitle(stringResource(R.string.section_stock))
-            FormField(
-                value = form.stock,
-                onChange = { value -> viewModel.edit { it.copy(stock = value) } },
-                label = stringResource(R.string.field_stock),
-                error = if (state.stockInvalid) stringResource(R.string.error_number) else null,
-                keyboard = KeyboardType.Decimal,
-            )
+            if (state.isNew) {
+                FormField(
+                    value = form.stock,
+                    onChange = { value -> viewModel.edit { it.copy(stock = value) } },
+                    label = stringResource(R.string.field_stock),
+                    error = if (state.stockInvalid) stringResource(R.string.error_number) else null,
+                    keyboard = KeyboardType.Decimal,
+                )
+            } else {
+                Text(stringResource(R.string.stock_edit_hint), style = MaterialTheme.typography.bodyLarge)
+            }
             FormField(
                 value = form.refillAt,
                 onChange = { value -> viewModel.edit { it.copy(refillAt = value) } },

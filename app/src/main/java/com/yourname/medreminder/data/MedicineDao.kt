@@ -21,6 +21,13 @@ interface MedicineDao {
     @Query("SELECT * FROM medicines WHERE id = :id AND isDeleted = 0")
     suspend fun getById(id: Long): MedicineWithTimes?
 
+    @Transaction
+    @Query("SELECT * FROM medicines WHERE id = :id AND isDeleted = 0")
+    fun observeById(id: Long): Flow<MedicineWithTimes?>
+
+    @Query("SELECT stock FROM medicines WHERE id = :id")
+    suspend fun stockOf(id: Long): Double?
+
     @Insert
     suspend fun insert(medicine: Medicine): Long
 
@@ -39,9 +46,10 @@ interface MedicineDao {
     @Transaction
     suspend fun save(medicine: Medicine, minutes: List<Int>): Long {
         val id = if (medicine.id == 0L) {
-            insert(medicine)
+            insert(medicine.copy(stock = null))
         } else {
-            update(medicine)
+            // Stock changes only through the stock ledger, so an edit can never overwrite it.
+            update(medicine.copy(stock = stockOf(medicine.id)))
             medicine.id
         }
         deleteTimes(id)

@@ -1,12 +1,6 @@
 package com.yourname.medreminder.ui.medicines
 
-import android.Manifest
-import android.content.Intent
-import android.os.Build
-import android.provider.Settings
 import android.text.format.DateUtils
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,69 +22,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.yourname.medreminder.MedReminderApp
 import com.yourname.medreminder.R
 import com.yourname.medreminder.data.DoseLog
 import com.yourname.medreminder.ui.common.rememberTimeFormatter
+import com.yourname.medreminder.ui.setup.setupStatus
 
-/** Asks for the two permissions reminders need. The full guide is Stage 3. */
+/** Shown on the main screen while anything needed for alarms is switched off. */
 @Composable
-fun PermissionCards() {
+fun SetupCard(onSetup: () -> Unit) {
     val context = LocalContext.current
-    val app = context.applicationContext as MedReminderApp
-    var notificationsOn by remember { mutableStateOf(app.notifier.areEnabled()) }
-    var exactOn by remember { mutableStateOf(app.scheduler.canScheduleExact()) }
+    var status by remember { mutableStateOf(setupStatus(context)) }
     LifecycleResumeEffect(Unit) {
-        notificationsOn = app.notifier.areEnabled()
-        exactOn = app.scheduler.canScheduleExact()
+        status = setupStatus(context)
         onPauseOrDispose { }
     }
-
-    fun openNotificationSettings() = context.startActivity(
-        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-    )
-    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        notificationsOn = app.notifier.areEnabled()
-        // Also covers the case where Android no longer shows the permission question.
-        if (!granted) openNotificationSettings()
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!notificationsOn) {
-            WarningCard(stringResource(R.string.need_notifications), stringResource(R.string.allow)) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    request.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    openNotificationSettings()
-                }
-            }
-        }
-        if (!exactOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            WarningCard(stringResource(R.string.need_exact_alarms), stringResource(R.string.allow)) {
-                context.startActivity(
-                    Intent(
-                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        "package:${context.packageName}".toUri(),
-                    ),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WarningCard(message: String, button: String, onClick: () -> Unit) {
+    if (status.complete) return
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(message, style = MaterialTheme.typography.bodyLarge)
-            Button(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(button)
+            Text(stringResource(R.string.setup_incomplete), style = MaterialTheme.typography.bodyLarge)
+            Button(onClick = onSetup, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.finish_setup))
             }
         }
     }

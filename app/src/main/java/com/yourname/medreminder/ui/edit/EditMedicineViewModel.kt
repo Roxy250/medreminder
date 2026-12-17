@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 
 data class MedicineForm(
     val name: String = "",
+    val genericName: String = "",
     val strength: String = "",
     val strengthUnit: String = "mg",
     val amount: String = "",
@@ -67,12 +68,12 @@ private fun Medicine.toForm(minutes: List<Int>): MedicineForm {
     val match = STRENGTH.find(strength)
     return MedicineForm(
         name = name,
+        genericName = genericName.orEmpty(),
         // Text that is not "number unit" is kept exactly as typed, with no unit added.
         strength = match?.groupValues?.get(1) ?: strength,
         strengthUnit = match?.groupValues?.get(2) ?: if (strength.isBlank()) "mg" else "",
         amount = doseAmount?.let(::formatNumber).orEmpty(),
         doseForm = doseForm ?: DoseForm.TABLET,
-        stock = stock?.let(::formatNumber).orEmpty(),
         refillAt = refillAt?.let(::formatNumber).orEmpty(),
         foodNote = foodNote,
         minutes = minutes,
@@ -141,15 +142,11 @@ class EditMedicineViewModel(
         viewModelScope.launch {
             // Notify anything already due before the schedule changes.
             scheduler.sync()
-            // A dose may have been given while this screen was open, so keep the
-            // saved stock unless the user typed a new number.
-            val stock = if (id != 0L && form.stock == current.original.stock) {
-                repository.get(id)?.medicine?.stock
-            } else {
-                parseNumber(form.stock)
-            }
+            // Stock is never edited here. A starting amount is only for a new medicine.
+            val initialStock = if (id == 0L) parseNumber(form.stock) else null
             val medicine = base.copy(
                 name = form.name.trim(),
+                genericName = form.genericName.trim().ifEmpty { null },
                 strength = if (strength.isEmpty() || form.strengthUnit.isEmpty()) {
                     strength
                 } else {
@@ -161,11 +158,12 @@ class EditMedicineViewModel(
                 endDate = form.endDate,
                 doseAmount = amount,
                 doseForm = form.doseForm,
-                stock = stock,
                 refillAt = parseNumber(form.refillAt),
             )
             val savedId = repository.save(medicine, form.minutes)
-            if (!medicine.isLowStock) scheduler.clearLowStock(savedId)
+            if (initialStock != null) repository.setInitialStock(savedId, initialStock)
+            val saved = repository.get(savedId)?.medicine
+            if (saved != null && !saved.isLowStock) scheduler.clearLowStock(savedId)
             scheduler.sync()
             _state.update { it.copy(finished = true) }
         }
@@ -177,6 +175,7 @@ class EditMedicineViewModel(
         viewModelScope.launch {
             scheduler.clearNotifications(id)
             repository.delete(id)
+            scheduler.stopAlarmIfNothingDue()
             scheduler.sync()
             _state.update { it.copy(finished = true) }
         }

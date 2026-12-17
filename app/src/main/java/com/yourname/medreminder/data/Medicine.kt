@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import java.util.UUID
+import kotlin.math.floor
 
 enum class FoodNote { NONE, BEFORE_FOOD, WITH_FOOD, AFTER_FOOD, EMPTY_STOMACH }
 
@@ -17,6 +18,8 @@ enum class DoseForm { TABLET, CAPSULE, ML, DROP, PUFF, UNIT }
  * Dates are stored as epoch days (a calendar date with no time zone).
  * [uuid], [updatedAt] and [isDeleted] are for backup and sync in Stage 5,
  * and so that deleting a medicine never erases its history.
+ * [name] is the brand or the name on the pack; [genericName] is kept separate.
+ * [stock] changes only through the stock ledger (see StockDao).
  */
 @Entity(tableName = "medicines", indices = [Index(value = ["uuid"], unique = true)])
 data class Medicine(
@@ -35,6 +38,7 @@ data class Medicine(
     /** Amount left, or null if stock is not tracked. */
     val stock: Double? = null,
     val refillAt: Double? = null,
+    val genericName: String? = null,
 ) {
     val isLowStock: Boolean get() = stock != null && refillAt != null && stock <= refillAt
 }
@@ -64,4 +68,13 @@ data class MedicineWithTimes(
     val times: List<DoseTime>,
 ) {
     val sortedMinutes: List<Int> get() = times.map { it.minuteOfDay }.sorted()
+
+    /** Whole days the current stock lasts at the saved dose and times, or null if unknown. */
+    fun daysOfStockLeft(): Int? {
+        val stock = medicine.stock ?: return null
+        val amount = medicine.doseAmount ?: return null
+        val perDay = times.size
+        if (perDay == 0 || amount <= 0.0) return null
+        return floor(stock / (amount * perDay) + 1e-9).toInt()
+    }
 }

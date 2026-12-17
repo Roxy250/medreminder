@@ -12,7 +12,8 @@
     <string name="status_starts">Starts on %1$s</string>
     <string name="status_until">Until %1$s</string>
 
-    <string name="field_name">Medicine name</string>
+    <string name="field_name">Medicine name (brand, as on the pack)</string>
+    <string name="field_generic">Generic name (optional)</string>
     <string name="field_strength">Strength (on the pack)</string>
 
     <string name="section_times">When, every day</string>
@@ -55,9 +56,6 @@
     <string name="due_title">Due %1$s, %2$s</string>
     <string name="confirm_given_title">Mark as given?</string>
     <string name="confirm_given_message">%1$s, due at %2$s</string>
-    <string name="need_notifications">Reminders cannot appear until notifications are allowed.</string>
-    <string name="need_exact_alarms">Reminders may be late until exact alarms are allowed.</string>
-    <string name="allow">Allow</string>
 
     <string name="section_amount">Amount each time, as prescribed</string>
     <string name="field_amount">How many</string>
@@ -69,7 +67,8 @@
     <string name="time_afternoon">Afternoon</string>
     <string name="time_night">Night</string>
     <string name="section_stock">Stock (optional)</string>
-    <string name="field_stock">Amount you have now</string>
+    <string name="field_stock">Starting amount (count what you have now)</string>
+    <string name="stock_edit_hint">To change the stock, open the medicine and tap “Count stock”.</string>
     <string name="field_refill">Remind me to buy when this many are left</string>
     <string name="stock_channel_name">Buy medicine reminders</string>
     <string name="stock_title">Buy %1$s</string>
@@ -114,4 +113,91 @@
         <item>IU</item>
         <item>%</item>
     </string-array>
+
+    <string name="stock_out">None left</string>
+    <string name="days_left_less">Less than a day left</string>
+    <plurals name="days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+
+    <string name="edit">Edit</string>
+    <string name="detail_brand">Brand name</string>
+    <string name="detail_generic">Generic name</string>
+    <string name="detail_strength">Strength</string>
+    <string name="detail_dose">Dose each time</string>
+    <string name="detail_times">Times</string>
+    <string name="detail_frequency">How often</string>
+    <string name="detail_none">Not set</string>
+    <plurals name="frequency_per_day">
+        <item quantity="one">%1$d time a day</item>
+        <item quantity="other">%1$d times a day</item>
+    </plurals>
+
+    <string name="stock_section">Stock</string>
+    <string name="stock_not_tracked">Stock is not being tracked. Count what you have to start.</string>
+    <string name="stock_low_warning">Running low. Buy more soon.</string>
+    <string name="undo_last_dose">Undo last dose (%1$s)</string>
+
+    <string name="count_button">Count stock</string>
+    <string name="count_title">Count what you have</string>
+    <string name="count_field">Amount you counted</string>
+    <string name="count_app">The app calculated: %1$s</string>
+    <string name="count_same">This matches the app.</string>
+    <string name="count_more">You have %1$s more than the app says.</string>
+    <string name="count_less">You have %1$s less than the app says.</string>
+    <string name="count_note">The old number stays in the history.</string>
+    <string name="count_update">Update stock to %1$s</string>
+    <string name="count_correct">Stock is correct</string>
+    <string name="count_save">Save count</string>
+
+    <string name="section_recent_doses">Recent doses</string>
+    <string name="doses_note">A dose counts as given when it is due. Tap “Confirm given” once you have seen it given.</string>
+    <string name="doses_empty">No doses yet.</string>
+    <string name="dose_row">%1$s  •  %2$s</string>
+    <string name="dose_assumed">Counted as given</string>
+    <string name="dose_confirmed">Confirmed given</string>
+    <string name="dose_not_given">Not given, put back in stock</string>
+    <string name="confirm_given">Confirm given</string>
+    <string name="not_given">Not given</string>
+    <string name="given_after_all">Given after all</string>
+
+    <string name="section_history">Stock history</string>
+    <string name="history_empty">No stock changes yet.</string>
+    <string name="history_initial">Starting stock</string>
+    <string name="history_dose">Dose taken</string>
+    <string name="history_undone">Dose put back</string>
+    <string name="history_counted">Counted, stock corrected</string>
+    <string name="history_matched">Counted, stock was correct</string>
+    <string name="history_balance">%1$s  •  %2$s left</string>
+
+    <string name="alarm_channel_name">Missed dose alarm</string>
+    <string name="alarm_title">Medicine not marked as given</string>
+    <string name="alarm_check">Check that it has not already been given.</string>
+    <string name="alarm_due">Due at %1$s</string>
+    <string name="snooze">Snooze 10 minutes</string>
+    <string name="missed_title">Not marked: %1$s</string>
+    <string name="missed_text">It was due at %1$s.</string>
+    <string name="test_alarm_text">This is a test alarm</string>
+    <string name="stop">Stop</string>
+
+    <string name="setup">Setup</string>
+    <string name="setup_title">Alarm setup</string>
+    <string name="setup_incomplete">Reminders are not fully set up. Alarms may be late or silent.</string>
+    <string name="finish_setup">Finish setup</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_fix">Turn on</string>
+    <string name="setup_notifications">Notifications</string>
+    <string name="setup_notifications_help">Needed for every reminder and alarm.</string>
+    <string name="setup_exact">Exact alarms</string>
+    <string name="setup_exact_help">Makes reminders arrive on time.</string>
+    <string name="setup_full_screen">Full-screen alarm</string>
+    <string name="setup_full_screen_help">Shows the alarm over the lock screen.</string>
+    <string name="setup_battery">Unrestricted battery use</string>
+    <string name="setup_battery_help">On the next screen, open Battery and choose Unrestricted. Some phones also have an Autostart switch: turn it on.</string>
+    <string name="setup_delay">Alarm delay for other times</string>
+    <string name="setup_delay_help">Morning, Afternoon and Night ring 30 minutes before their 2-hour window ends.</string>
+    <string name="delay_minutes">%1$d minutes</string>
+    <string name="setup_test">Test the alarm in 10 seconds</string>
+    <string name="setup_test_help">Turn the alarm volume up, press the button, then lock the phone.</string>
 </resources>

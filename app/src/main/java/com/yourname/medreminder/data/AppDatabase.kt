@@ -9,14 +9,16 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 // Never use destructive migration: losing medicines would mean missed doses.
 @Database(
-    entities = [Medicine::class, DoseTime::class, DoseLog::class, StockEntry::class],
-    version = 5,
+    entities = [Medicine::class, DoseTime::class, DoseLog::class, StockEntry::class, Person::class],
+    version = 6,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun medicineDao(): MedicineDao
     abstract fun doseLogDao(): DoseLogDao
     abstract fun stockDao(): StockDao
+    abstract fun personDao(): PersonDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -74,11 +76,34 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `personId` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `isPaused` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `expiryDate` INTEGER")
+                db.execSQL("ALTER TABLE `medicines` ADD COLUMN `note` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `people` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)",
+                )
+                // Everything so far belongs to the first person.
+                db.execSQL("INSERT INTO `people` (`id`, `name`) VALUES (1, '')")
+            }
+        }
+
+        private val FIRST_PERSON = object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                db.execSQL("INSERT INTO `people` (`id`, `name`) VALUES (1, '')")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
                 "medreminder.db",
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addCallback(FIRST_PERSON)
+                .build()
     }
 }

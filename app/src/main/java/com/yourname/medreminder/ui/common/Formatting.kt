@@ -21,6 +21,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 import kotlin.math.abs
 
 /** Re-read on resume, so changing the phone's 12/24-hour setting takes effect. */
@@ -50,11 +51,21 @@ fun rememberTimeFormatter(): (Int) -> String {
 }
 
 @Composable
-fun formatDate(epochDay: Long): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return LocalDate.ofEpochDay(epochDay)
+fun formatDate(epochDay: Long): String = formatDateText(epochDay, LocalConfiguration.current.locales[0])
+
+fun formatDateText(epochDay: Long, locale: Locale): String =
+    LocalDate.ofEpochDay(epochDay)
         .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-}
+
+/** "Expires on 3 Mar 2027" or "Expired on 3 Mar 2026". */
+fun expiryText(resources: Resources, expiryDate: Long, today: Long, locale: Locale): String =
+    resources.getString(
+        if (expiryDate < today) R.string.expired_on else R.string.expires_on,
+        formatDateText(expiryDate, locale),
+    )
+
+/** Expired, or expiring within 30 days. */
+fun isExpiringSoon(expiryDate: Long?, today: Long): Boolean = expiryDate != null && expiryDate - today <= 30
 
 /** 1.0 becomes "1", 0.5 stays "0.5". */
 fun formatNumber(value: Double): String =

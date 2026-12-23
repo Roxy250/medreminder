@@ -75,6 +75,7 @@ class DoseNotifier(private val context: Context) {
 
     @SuppressLint("MissingPermission") // Checked by areEnabled().
     fun show(log: DoseLog, medicine: Medicine) {
+        if (!REMINDERS_ENABLED) return
         if (!areEnabled()) return
         val time = DateFormat.getTimeFormat(context).format(Date(log.scheduledAt))
         val details = listOfNotNull(
@@ -116,6 +117,7 @@ class DoseNotifier(private val context: Context) {
 
     @SuppressLint("MissingPermission") // Checked below.
     fun showLowStock(medicine: Medicine) {
+        if (!REMINDERS_ENABLED) return
         val stock = medicine.stock ?: return
         val form = medicine.doseForm ?: return
         if (!manager.areNotificationsEnabled()) return
@@ -138,6 +140,7 @@ class DoseNotifier(private val context: Context) {
     }
 
     fun showAlarm(doses: List<DoseLog>) {
+        if (!REMINDERS_ENABLED) return
         if (doses.isEmpty()) return
         val names = doses.joinToString(", ") { it.medicineName }
         postAlarm(names, test = false)
@@ -147,6 +150,7 @@ class DoseNotifier(private val context: Context) {
 
     @SuppressLint("MissingPermission", "FullScreenIntentPolicy") // Checked below.
     private fun postAlarm(text: String, test: Boolean) {
+        if (!REMINDERS_ENABLED) return
         if (!manager.areNotificationsEnabled()) return
         val screen = PendingIntent.getActivity(
             context,
@@ -189,6 +193,7 @@ class DoseNotifier(private val context: Context) {
 
     @SuppressLint("MissingPermission") // Checked below.
     fun showMissed(log: DoseLog) {
+        if (!REMINDERS_ENABLED) return
         if (!areEnabled()) return
         val time = DateFormat.getTimeFormat(context).format(Date(log.scheduledAt))
         val open = PendingIntent.getActivity(

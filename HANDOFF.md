@@ -142,3 +142,28 @@ Decisions
 
 Pending
 - Compile and test (see checklist in chat). Medicine search with CDCI stays in Stage 4.
+
+## UI rebuild + features (0.6.0, database version 6)
+Not compiled or tested yet. Stage 3 (0.4.1) and the inventory update (0.5.0) were also not confirmed by testing.
+
+Reminders on hold: `REMINDERS_ENABLED = false` in `reminder/DoseScheduler.kt`. No notification is posted and no alarm is set.
+The Setup screen, alarm delay and test alarm are no longer reachable (code kept: `ui/setup/SetupScreen.kt`, `ui/alarm/*`, receivers).
+Doses are still recorded and taken from stock: `DoseScheduler.sync()` runs when the app opens, on boot and time changes, and every 30 s while Today is on screen.
+To bring reminders back: set the flag to true and add Setup back to navigation.
+
+New screens: Today (doses by Morning/Afternoon/Night, confirm / not given / given after all, 7-day strip), Medicines, Stock (buy list, add stock, share), More (people, simple mode, backup file). Details and Edit screens updated.
+
+Files new: `data/{People,UiPrefs,Backup}.kt`, `ui/common/Components.kt`, `ui/today/*`, `ui/stock/*`, `ui/more/*`, drawables `ic_today ic_pill ic_stock ic_more ic_check ic_dropdown ic_share`.
+Files changed: `data/{Medicine,StockEntry,DoseLog,MedicineDao,AppDatabase}.kt`, `MedReminderApp.kt`, `reminder/{DoseScheduler,DoseNotifier}.kt`, `ui/theme/*`, `ui/navigation/AppNavHost.kt`, `ui/medicines/MedicineListScreen.kt` + ViewModel, `ui/edit/*`, `ui/detail/*`, `ui/common/Formatting.kt`, `res/values/strings.xml`.
+Files removed: `ui/medicines/DueCards.kt`.
+
+Decisions
+- Migration 5→6 adds `people` (one blank-named person, id 1), and `medicines.personId/isPaused/expiryDate/note`. A fresh install gets the first person from a Room callback.
+- A blank person name shows as "Main person". The person switcher appears only with 2+ people. A person can be removed only if they have no medicines.
+- Buy list: not paused and (stock at the buy-reminder level, or 7 days or less left, or pack expiring within 30 days). Card highlight on the list: reminder level, or 3 days or less.
+- Pause: sets `isPaused` and `updatedAt`; doses already recorded stay; no doses or deductions while paused or for the paused period after resume.
+- Add stock writes a REFILL ledger row (or INITIAL if stock was not tracked).
+- Week strip: solid = every dose confirmed, light = counted as given only, red = a dose marked not given, hollow = no doses.
+- Simple mode: text 25 percent larger, no bottom bar; Today has a menu button that opens More (where it is turned off).
+- Backup: one JSON file (format 1) with people, medicines, times, dose logs and stock ledger. Restore replaces everything in one transaction; an unreadable file changes nothing.
+- Permissions in the manifest (notifications, exact alarm, full-screen) are unchanged for now; review before Play (Stage 6).

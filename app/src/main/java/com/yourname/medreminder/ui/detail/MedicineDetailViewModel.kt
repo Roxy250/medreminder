@@ -53,6 +53,14 @@ class MedicineDetailViewModel(
         viewModelScope.launch { scheduler.markGivenAfterAll(logId) }
     }
 
+    fun addStock(amount: Double) {
+        viewModelScope.launch { scheduler.addStock(id, amount) }
+    }
+
+    fun setPaused(paused: Boolean) {
+        viewModelScope.launch { scheduler.setPaused(id, paused) }
+    }
+
     fun countStock(counted: Double) {
         viewModelScope.launch { scheduler.countStock(id, counted) }
     }

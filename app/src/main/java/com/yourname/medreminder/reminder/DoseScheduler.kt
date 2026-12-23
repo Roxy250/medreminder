@@ -44,6 +44,13 @@ private const val RING_AGAIN_MILLIS = 10 * MINUTE
 const val DEFAULT_ALARM_DELAY = 30
 
 /**
+ * Master switch for notifications and alarms. They are on hold: with this false
+ * no reminder is posted and no alarm is set. Doses are still recorded (and taken
+ * from stock) whenever the app is opened. Set to true to bring reminders back.
+ */
+const val REMINDERS_ENABLED = false
+
+/**
  * Keeps exactly one alarm, for the next dose or the next missed-dose ring.
  * Every call to [sync] handles whatever has become due, then sets that alarm,
  * so it is safe to call at any time and there are no stale alarms to cancel.
@@ -75,6 +82,7 @@ class DoseScheduler(
         val lastCheck = preferences[LAST_CHECK] ?: now
         val delay = preferences[ALARM_DELAY] ?: DEFAULT_ALARM_DELAY
         val all = medicines.getAll()
+        val active = all.filter { !it.medicine.isPaused }
 
         if (restore) {
             val byId = all.associateBy { it.medicine.id }
@@ -83,7 +91,7 @@ class DoseScheduler(
             }
         }
 
-        for (item in all) {
+        for (item in active) {
             val medicine = item.medicine
             val from = maxOf(lastCheck, now - RECORD_MILLIS)
             for (dose in item.schedule().occurrences(from, now, zone)) {
@@ -116,7 +124,7 @@ class DoseScheduler(
 
         ring(now)
 
-        val nextDose = all.mapNotNull { it.schedule().nextAfter(now, zone) }.minOrNull()
+        val nextDose = active.mapNotNull { it.schedule().nextAfter(now, zone) }.minOrNull()
         setAlarm(listOfNotNull(nextDose, logs.nextRing()).minOrNull())
     }
 
@@ -156,6 +164,20 @@ class DoseScheduler(
     /** Reverses "not given": the dose counts as given and confirmed again. */
     suspend fun markGivenAfterAll(logId: Long) {
         stock.markGivenAfterAll(logId, System.currentTimeMillis())
+        sync()
+    }
+
+    /** Adds newly bought medicine to the stock. */
+    suspend fun addStock(medicineId: Long, amount: Double) {
+        stock.addStock(medicineId, amount, System.currentTimeMillis())
+        val medicine = medicines.getById(medicineId)?.medicine
+        if (medicine != null && !medicine.isLowStock) notifier.cancelLowStock(medicineId)
+    }
+
+    /** Pauses or resumes a medicine. Doses that fell due before are kept. */
+    suspend fun setPaused(medicineId: Long, paused: Boolean) {
+        sync()
+        medicines.setPaused(medicineId, paused, System.currentTimeMillis())
         sync()
     }
 
@@ -216,7 +238,7 @@ class DoseScheduler(
             Intent(context, AlarmReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        if (at == null) {
+        if (at == null || !REMINDERS_ENABLED) {
             alarmManager.cancel(operation)
         } else if (canScheduleExact()) {
             // An "alarm clock" alarm is not delayed by battery-saving (Doze) mode.

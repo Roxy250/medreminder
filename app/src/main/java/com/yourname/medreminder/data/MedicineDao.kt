@@ -40,6 +40,9 @@ interface MedicineDao {
     @Query("DELETE FROM dose_times WHERE medicineId = :medicineId")
     suspend fun deleteTimes(medicineId: Long)
 
+    @Query("UPDATE medicines SET isPaused = :paused, updatedAt = :now WHERE id = :id")
+    suspend fun setPaused(id: Long, paused: Boolean, now: Long)
+
     @Query("UPDATE medicines SET isDeleted = 1, updatedAt = :now WHERE id = :id")
     suspend fun markDeleted(id: Long, now: Long)
 

@@ -11,7 +11,7 @@ import androidx.room.Transaction
 import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 
-enum class StockEntryType { INITIAL, DOSE, DOSE_UNDONE, ADJUSTMENT }
+enum class StockEntryType { INITIAL, DOSE, DOSE_UNDONE, ADJUSTMENT, REFILL }
 
 /**
  * The stock ledger. Every change to a medicine's stock adds a row here and is
@@ -125,6 +125,17 @@ interface StockDao {
         val medicineId = medicineIdOfLog(logId) ?: return true
         applyDelta(medicineId, -amount, StockEntryType.DOSE, now, logId)
         return true
+    }
+
+    /** New medicine bought: adds to the stock (or starts it) and records it. */
+    @Transaction
+    suspend fun addStock(medicineId: Long, amount: Double, now: Long) {
+        if (medicine(medicineId) == null) return
+        if (medicine(medicineId)?.stock == null) {
+            setInitialStock(medicineId, amount, now)
+        } else {
+            applyDelta(medicineId, amount, StockEntryType.REFILL, now, null)
+        }
     }
 
     /** Sets the stock to a physical count and keeps the difference in the ledger. */

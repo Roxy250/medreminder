@@ -59,6 +59,12 @@ interface DoseLogDao {
     @Query("UPDATE dose_logs SET nextRingAt = :next, rings = :rings WHERE id = :id")
     suspend fun setRing(id: Long, next: Long?, rings: Int)
 
+    @Query("SELECT * FROM dose_logs WHERE date = :date")
+    fun observeForDate(date: Long): Flow<List<DoseLog>>
+
+    @Query("SELECT * FROM dose_logs WHERE date >= :since")
+    fun observeSince(since: Long): Flow<List<DoseLog>>
+
     @Query("SELECT id FROM dose_logs WHERE medicineId = :medicineId AND givenAt IS NULL AND undoneAt IS NULL")
     suspend fun pendingIds(medicineId: Long): List<Long>
 }

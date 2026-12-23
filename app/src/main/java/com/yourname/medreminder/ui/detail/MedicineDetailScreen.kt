@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -45,12 +47,16 @@ import com.yourname.medreminder.data.DoseForm
 import com.yourname.medreminder.data.DoseLog
 import com.yourname.medreminder.data.StockEntry
 import com.yourname.medreminder.data.StockEntryType
+import com.yourname.medreminder.ui.common.AddStockDialog
 import com.yourname.medreminder.ui.common.daysLeftText
+import com.yourname.medreminder.ui.common.expiryText
+import com.yourname.medreminder.ui.common.isExpiringSoon
 import com.yourname.medreminder.ui.common.formatAmount
 import com.yourname.medreminder.ui.common.formatSignedAmount
 import com.yourname.medreminder.ui.common.labelRes
 import com.yourname.medreminder.ui.common.rememberTimeFormatter
 import com.yourname.medreminder.ui.edit.parseNumber
+import java.time.LocalDate
 import kotlin.math.abs
 
 private val ButtonHeight = 56.dp
@@ -75,6 +81,7 @@ fun MedicineDetailScreen(
     val history by viewModel.history.collectAsStateWithLifecycle()
     val recent by viewModel.recentDoses.collectAsStateWithLifecycle()
     var counting by rememberSaveable { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     val item = state.item
 
     // The medicine was deleted: leave this screen.
@@ -106,6 +113,8 @@ fun MedicineDetailScreen(
         val low = stock != null && (medicine.isLowStock || (days != null && days <= 3))
         val colors = MaterialTheme.colorScheme
         val formatTime = rememberTimeFormatter()
+        val locale = LocalConfiguration.current.locales[0]
+        val today = LocalDate.now().toEpochDay()
         val lastDose = recent.firstOrNull { it.undoneAt == null }
 
         Column(
@@ -143,6 +152,10 @@ fun MedicineDetailScreen(
                         if (low) Text(stringResource(R.string.stock_low_warning), style = MaterialTheme.typography.bodyLarge)
                     }
                     Button(
+                        onClick = { adding = true },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
+                    ) { Text(stringResource(R.string.add_stock_button)) }
+                    OutlinedButton(
                         onClick = { counting = true },
                         modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
                     ) { Text(stringResource(R.string.count_button)) }
@@ -170,7 +183,18 @@ fun MedicineDetailScreen(
                         R.string.section_food,
                         stringResource(medicine.foodNote.labelRes),
                     )
+                    medicine.expiryDate?.let { expiry ->
+                        Detail(R.string.detail_expiry, expiryText(resources, expiry, today, locale), warn = isExpiringSoon(expiry, today))
+                    }
+                    medicine.note?.let { Detail(R.string.detail_note, it) }
+                    if (medicine.isPaused) Detail(R.string.detail_status, stringResource(R.string.paused_label))
                 }
+            }
+            OutlinedButton(
+                onClick = { viewModel.setPaused(!medicine.isPaused) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = ButtonHeight),
+            ) {
+                Text(stringResource(if (medicine.isPaused) R.string.resume_medicine else R.string.pause_medicine))
             }
 
             Text(stringResource(R.string.section_recent_doses), style = MaterialTheme.typography.titleMedium)
@@ -190,6 +214,14 @@ fun MedicineDetailScreen(
             history.forEach { entry -> HistoryRow(entry, form) }
         }
 
+        if (adding) {
+            AddStockDialog(
+                medicineName = medicine.name,
+                form = form,
+                onConfirm = { amount -> adding = false; viewModel.addStock(amount) },
+                onDismiss = { adding = false },
+            )
+        }
         if (counting) {
             CountDialog(
                 calculated = stock,
@@ -202,10 +234,14 @@ fun MedicineDetailScreen(
 }
 
 @Composable
-private fun Detail(@androidx.annotation.StringRes label: Int, value: String) {
+private fun Detail(@androidx.annotation.StringRes label: Int, value: String, warn: Boolean = false) {
     Column {
         Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.titleMedium)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (warn) MaterialTheme.colorScheme.error else Color.Unspecified,
+        )
     }
 }
 
@@ -255,6 +291,7 @@ private fun HistoryRow(entry: StockEntry, form: DoseForm) {
         StockEntryType.INITIAL -> R.string.history_initial
         StockEntryType.DOSE -> R.string.history_dose
         StockEntryType.DOSE_UNDONE -> R.string.history_undone
+        StockEntryType.REFILL -> R.string.history_refill
         StockEntryType.ADJUSTMENT -> if (matched) R.string.history_matched else R.string.history_counted
     }
     val left = formatAmount(resources, entry.balanceAfter, form)

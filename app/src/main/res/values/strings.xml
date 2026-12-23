@@ -53,9 +53,6 @@
     <string name="channel_description">Reminds you when a medicine is due</string>
     <string name="notification_title">Time for %1$s</string>
     <string name="given">Given</string>
-    <string name="due_title">Due %1$s, %2$s</string>
-    <string name="confirm_given_title">Mark as given?</string>
-    <string name="confirm_given_message">%1$s, due at %2$s</string>
 
     <string name="section_amount">Amount each time, as prescribed</string>
     <string name="field_amount">How many</string>
@@ -171,6 +168,73 @@
     <string name="history_matched">Counted, stock was correct</string>
     <string name="history_balance">%1$s  •  %2$s left</string>
 
+    <string name="nav_today">Today</string>
+    <string name="nav_medicines">Medicines</string>
+    <string name="nav_stock">Stock</string>
+    <string name="nav_more">More</string>
+
+    <string name="today_title">Today</string>
+    <string name="today_empty">No doses today.\nAdd a medicine in the Medicines tab.</string>
+    <string name="dose_upcoming">Coming up</string>
+    <string name="week_none">%1$s: no doses</string>
+    <string name="week_confirmed">%1$s: every dose confirmed</string>
+    <string name="week_assumed">%1$s: counted as given, not confirmed</string>
+    <string name="week_missed">%1$s: a dose was not given</string>
+
+    <string name="person_default">Main person</string>
+    <string name="person_name">Name</string>
+
+    <string name="buy_soon">Buy soon</string>
+    <string name="buy_nothing">Nothing to buy right now.</string>
+    <string name="stock_others">Other medicines</string>
+    <string name="stock_not_tracked_short">Stock not counted yet</string>
+    <string name="share_buy_list">Share the buy list</string>
+    <string name="share_title">Medicines to buy</string>
+    <string name="share_line">• %1$s: %2$s</string>
+    <string name="share_person"> (%1$s)</string>
+    <string name="expired_on">Expired on %1$s</string>
+    <string name="expires_on">Expires on %1$s</string>
+    <string name="add_stock_button">Add stock</string>
+    <string name="add_stock_title">Add stock: %1$s</string>
+    <string name="add_stock_field">How many did you buy?</string>
+    <string name="add_stock_note">They are added to the amount the app already has.</string>
+    <string name="add_stock_confirm">Add %1$s</string>
+    <string name="history_refill">Stock added</string>
+
+    <string name="paused_label">Paused</string>
+    <string name="pause_medicine">Pause medicine</string>
+    <string name="resume_medicine">Resume medicine</string>
+    <string name="detail_expiry">Pack expiry</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_status">Status</string>
+    <string name="expiry_none">Pack expires: not set</string>
+    <string name="expiry_date">Pack expires: %1$s</string>
+    <string name="clear_expiry">Remove expiry date</string>
+    <string name="field_note">Note (optional)</string>
+
+    <string name="more_title">More</string>
+    <string name="people_title">People</string>
+    <string name="add_person">Add a person</string>
+    <string name="rename">Rename</string>
+    <string name="remove">Remove</string>
+    <string name="person_remove_title">Remove person?</string>
+    <string name="person_remove_message">%1$s will be removed from the list.</string>
+    <string name="person_remove_blocked">A person can only be removed when they have no medicines.</string>
+    <string name="simple_title">Simple mode</string>
+    <string name="simple_help">Larger text, and only the Today screen. Turn it off here.</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_help">Save everything to one file, or restore it on this or another phone.</string>
+    <string name="backup_save">Save backup file</string>
+    <string name="backup_restore">Restore from backup file</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_failed">The backup could not be saved.</string>
+    <string name="restore_title">Restore this backup?</string>
+    <string name="restore_message">Everything in the app now is replaced by the backup file.</string>
+    <string name="restore_confirm">Replace</string>
+    <string name="restore_done">Backup restored.</string>
+    <string name="restore_failed">That file could not be used. Nothing was changed.</string>
+    <string name="about_version">%1$s version %2$s</string>
+
     <string name="alarm_channel_name">Missed dose alarm</string>
     <string name="alarm_title">Medicine not marked as given</string>
     <string name="alarm_check">Check that it has not already been given.</string>
@@ -181,10 +245,7 @@
     <string name="test_alarm_text">This is a test alarm</string>
     <string name="stop">Stop</string>
 
-    <string name="setup">Setup</string>
     <string name="setup_title">Alarm setup</string>
-    <string name="setup_incomplete">Reminders are not fully set up. Alarms may be late or silent.</string>
-    <string name="finish_setup">Finish setup</string>
     <string name="setup_done">Done</string>
     <string name="setup_fix">Turn on</string>
     <string name="setup_notifications">Notifications</string>

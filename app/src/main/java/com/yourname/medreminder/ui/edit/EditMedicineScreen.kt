@@ -70,7 +70,7 @@ import com.yourname.medreminder.ui.common.labelRes
 import com.yourname.medreminder.ui.common.nameRes
 import com.yourname.medreminder.ui.common.rememberTimeFormatter
 
-private enum class Dialog { NONE, TIME, START_DATE, END_DATE, DELETE, DISCARD }
+private enum class Dialog { NONE, TIME, START_DATE, END_DATE, EXPIRY, DELETE, DISCARD }
 
 private val ButtonHeight = 56.dp
 
@@ -250,6 +250,19 @@ fun EditMedicineScreen(
                 error = if (state.refillInvalid) stringResource(R.string.error_number) else null,
                 keyboard = KeyboardType.Decimal,
             )
+            val expiry = form.expiryDate
+            WideOutlinedButton(
+                if (expiry == null) {
+                    stringResource(R.string.expiry_none)
+                } else {
+                    stringResource(R.string.expiry_date, formatDate(expiry))
+                },
+            ) { dialog = Dialog.EXPIRY }
+            if (expiry != null) {
+                TextButton(onClick = { viewModel.edit { it.copy(expiryDate = null) } }) {
+                    Text(stringResource(R.string.clear_expiry))
+                }
+            }
 
             SectionTitle(stringResource(R.string.section_food))
             Column(Modifier.selectableGroup()) {
@@ -291,6 +304,14 @@ fun EditMedicineScreen(
             }
             if (state.endBeforeStart) ErrorText(stringResource(R.string.error_end_date))
 
+            FormField(
+                value = form.note,
+                onChange = { value -> viewModel.edit { it.copy(note = value) } },
+                label = stringResource(R.string.field_note),
+                error = null,
+                singleLine = false,
+            )
+
             if (state.showErrors && !state.isValid) ErrorText(stringResource(R.string.error_check_form))
             Button(
                 onClick = viewModel::save,
@@ -328,6 +349,11 @@ fun EditMedicineScreen(
             onPick = { day -> viewModel.edit { it.copy(endDate = day) }; close() },
             onDismiss = close,
         )
+        Dialog.EXPIRY -> DateDialog(
+            initialEpochDay = form.expiryDate ?: form.startDate,
+            onPick = { day -> viewModel.edit { it.copy(expiryDate = day) }; close() },
+            onDismiss = close,
+        )
         Dialog.DELETE -> ConfirmDialog(
             title = stringResource(R.string.delete_title),
             message = stringResource(R.string.delete_message, state.original.name),
@@ -353,6 +379,7 @@ private fun FormField(
     error: String?,
     modifier: Modifier = Modifier.fillMaxWidth(),
     keyboard: KeyboardType = KeyboardType.Text,
+    singleLine: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
@@ -365,7 +392,8 @@ private fun FormField(
             keyboardType = keyboard,
         ),
         textStyle = MaterialTheme.typography.bodyLarge,
-        singleLine = true,
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else 4,
         modifier = modifier,
     )
 }

@@ -1,5 +1,6 @@
 package com.yourname.medreminder.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -39,6 +40,12 @@ data class Medicine(
     val stock: Double? = null,
     val refillAt: Double? = null,
     val genericName: String? = null,
+    @ColumnInfo(defaultValue = "1") val personId: Long = 1,
+    /** A paused medicine is kept, but no doses fall due and stock is not used. */
+    @ColumnInfo(defaultValue = "0") val isPaused: Boolean = false,
+    /** Expiry of the current pack, as an epoch day. */
+    val expiryDate: Long? = null,
+    val note: String? = null,
 ) {
     val isLowStock: Boolean get() = stock != null && refillAt != null && stock <= refillAt
 }

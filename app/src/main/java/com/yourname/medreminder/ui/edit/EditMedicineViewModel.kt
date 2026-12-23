@@ -12,6 +12,7 @@ import com.yourname.medreminder.data.DoseForm
 import com.yourname.medreminder.data.FoodNote
 import com.yourname.medreminder.data.Medicine
 import com.yourname.medreminder.data.MedicineRepository
+import com.yourname.medreminder.data.PeopleStore
 import com.yourname.medreminder.reminder.DoseScheduler
 import com.yourname.medreminder.ui.common.formatAmount
 import com.yourname.medreminder.ui.common.formatNumber
@@ -20,6 +21,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -36,6 +38,8 @@ data class MedicineForm(
     val minutes: List<Int> = emptyList(),
     val startDate: Long = LocalDate.now().toEpochDay(),
     val endDate: Long? = null,
+    val expiryDate: Long? = null,
+    val note: String = "",
 )
 
 data class EditUiState(
@@ -79,12 +83,15 @@ private fun Medicine.toForm(minutes: List<Int>): MedicineForm {
         minutes = minutes,
         startDate = startDate,
         endDate = endDate,
+        expiryDate = expiryDate,
+        note = note.orEmpty(),
     )
 }
 
 class EditMedicineViewModel(
     private val repository: MedicineRepository,
     private val scheduler: DoseScheduler,
+    private val people: PeopleStore,
     private val describeDose: (Double, DoseForm) -> String,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -143,10 +150,14 @@ class EditMedicineViewModel(
             // Notify anything already due before the schedule changes.
             scheduler.sync()
             // Stock is never edited here. A starting amount is only for a new medicine.
+            val selectedPerson = people.selectedId.first()
             val initialStock = if (id == 0L) parseNumber(form.stock) else null
             val medicine = base.copy(
                 name = form.name.trim(),
                 genericName = form.genericName.trim().ifEmpty { null },
+                personId = if (existing == null) selectedPerson else base.personId,
+                expiryDate = form.expiryDate,
+                note = form.note.trim().ifEmpty { null },
                 strength = if (strength.isEmpty() || form.strengthUnit.isEmpty()) {
                     strength
                 } else {
@@ -188,6 +199,7 @@ class EditMedicineViewModel(
                 EditMedicineViewModel(
                     app.medicineRepository,
                     app.scheduler,
+                    app.people,
                     { amount, form -> formatAmount(app.resources, amount, form) },
                     createSavedStateHandle(),
                 )

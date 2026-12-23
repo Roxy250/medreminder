@@ -36,7 +36,9 @@ import com.yourname.medreminder.R
 import com.yourname.medreminder.ui.detail.MedicineDetailScreen
 import com.yourname.medreminder.ui.edit.EditMedicineScreen
 import com.yourname.medreminder.ui.medicines.MedicineListScreen
+import com.yourname.medreminder.ui.history.HistoryScreen
 import com.yourname.medreminder.ui.more.MoreScreen
+import com.yourname.medreminder.ui.setup.SetupScreen
 import com.yourname.medreminder.ui.stock.StockScreen
 import com.yourname.medreminder.ui.today.TodayScreen
 
@@ -45,6 +47,8 @@ object Routes {
     const val MEDICINES = "medicines"
     const val STOCK = "stock"
     const val MORE = "more"
+    const val SETUP = "setup"
+    const val HISTORY = "history"
     const val ARG_ID = "id"
     const val EDIT = "edit?$ARG_ID={$ARG_ID}"
     const val DETAIL = "medicine/{$ARG_ID}"
@@ -130,8 +134,18 @@ fun AppNavHost() {
                 composable(Routes.STOCK) { entry ->
                     StockScreen(onOpen = { id -> open(Routes.detail(id), entry) })
                 }
-                composable(Routes.MORE) {
-                    MoreScreen(onBack = if (simple) ({ navController.popBackStack() }) else null)
+                composable(Routes.MORE) { entry ->
+                    MoreScreen(
+                        onBack = if (simple) ({ navController.popBackStack() }) else null,
+                        onSetup = { open(Routes.SETUP, entry) },
+                        onHistory = { open(Routes.HISTORY, entry) },
+                    )
+                }
+                composable(Routes.SETUP) {
+                    SetupScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.HISTORY) {
+                    HistoryScreen(onBack = { navController.popBackStack() })
                 }
                 composable(
                     route = Routes.DETAIL,

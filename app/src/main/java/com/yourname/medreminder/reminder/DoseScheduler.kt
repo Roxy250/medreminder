@@ -44,11 +44,14 @@ private const val RING_AGAIN_MILLIS = 10 * MINUTE
 const val DEFAULT_ALARM_DELAY = 30
 
 /**
- * Master switch for notifications and alarms. They are on hold: with this false
- * no reminder is posted and no alarm is set. Doses are still recorded (and taken
- * from stock) whenever the app is opened. Set to true to bring reminders back.
+ * Master switch for notifications and alarms. Off by default; it is turned on in
+ * More > Reminders and loaded at start-up. While off, no reminder is posted and no
+ * alarm is set, but doses are still recorded (and taken from stock) when the app opens.
  */
-const val REMINDERS_ENABLED = false
+object Reminders {
+    @Volatile
+    var enabled = false
+}
 
 /**
  * Keeps exactly one alarm, for the next dose or the next missed-dose ring.
@@ -238,7 +241,7 @@ class DoseScheduler(
             Intent(context, AlarmReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        if (at == null || !REMINDERS_ENABLED) {
+        if (at == null || !Reminders.enabled) {
             alarmManager.cancel(operation)
         } else if (canScheduleExact()) {
             // An "alarm clock" alarm is not delayed by battery-saving (Doze) mode.

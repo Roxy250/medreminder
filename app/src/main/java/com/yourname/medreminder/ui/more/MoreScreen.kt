@@ -54,11 +54,15 @@ private sealed interface PersonDialog {
 @Composable
 fun MoreScreen(
     onBack: (() -> Unit)?,
+    onSetup: () -> Unit,
+    onHistory: () -> Unit,
     viewModel: MoreViewModel = viewModel(factory = MoreViewModel.Factory),
 ) {
     val persons by viewModel.persons.collectAsStateWithLifecycle()
     val simple by viewModel.simpleMode.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val remindersOn by viewModel.remindersOn.collectAsStateWithLifecycle()
+    var confirmDelete by remember { mutableStateOf(false) }
     var personDialog by remember { mutableStateOf<PersonDialog?>(null) }
     var pendingRestore by rememberSaveable { mutableStateOf<Uri?>(null) }
 
@@ -111,6 +115,34 @@ fun MoreScreen(
                 ) { Text(stringResource(R.string.add_person)) }
             }
 
+            Section(stringResource(R.string.log_title)) {
+                Text(stringResource(R.string.log_help), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(
+                    onClick = onHistory,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.log_open)) }
+            }
+
+            Section(stringResource(R.string.reminders_title)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .toggleable(value = remindersOn, role = Role.Switch, onValueChange = viewModel::setReminders),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.reminders_help), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Switch(checked = remindersOn, onCheckedChange = null)
+                }
+                if (remindersOn) {
+                    OutlinedButton(
+                        onClick = onSetup,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    ) { Text(stringResource(R.string.reminders_setup)) }
+                }
+            }
+
             Section(stringResource(R.string.simple_title)) {
                 Row(
                     modifier = Modifier
@@ -136,6 +168,15 @@ fun MoreScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.backup_restore)) }
                 message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
+            }
+
+            Section(stringResource(R.string.about_title)) {
+                Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
+                TextButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.delete_all), color = MaterialTheme.colorScheme.error) }
             }
 
             Text(
@@ -174,6 +215,13 @@ fun MoreScreen(
         )
     }
 
+    if (confirmDelete) {
+        DeleteAllDialog(
+            onConfirm = { confirmDelete = false; viewModel.deleteAll() },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+
     pendingRestore?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingRestore = null },
@@ -187,6 +235,17 @@ fun MoreScreen(
             dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+@Composable
+private fun DeleteAllDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_all_title)) },
+        text = { Text(stringResource(R.string.delete_all_message)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

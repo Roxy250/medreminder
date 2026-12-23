@@ -139,7 +139,13 @@ fun EditMedicineScreen(
             )
             val context = LocalContext.current
             val genericNames by produceState(emptyList<String>(), context) { value = GenericNames.load(context) }
-            GenericNames.search(genericNames, form.genericName).forEach { suggestion ->
+            val suggestions = GenericNames.search(genericNames, form.genericName)
+            if (form.genericName.trim().length >= 2 && suggestions.isEmpty() &&
+                genericNames.none { it.equals(form.genericName.trim(), ignoreCase = true) } && genericNames.isNotEmpty()
+            ) {
+                Text(stringResource(R.string.generic_not_found), style = MaterialTheme.typography.bodyMedium)
+            }
+            suggestions.forEach { suggestion ->
                 TextButton(
                     onClick = {
                         viewModel.edit { f -> f.copy(genericName = suggestion, name = f.name.ifBlank { suggestion }) }

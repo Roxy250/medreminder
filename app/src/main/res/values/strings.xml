@@ -235,6 +235,29 @@
     <string name="restore_failed">That file could not be used. Nothing was changed.</string>
     <string name="about_version">%1$s version %2$s</string>
 
+    <string name="log_title">History</string>
+    <string name="log_subtitle">Last 30 days</string>
+    <string name="log_help">See each dose from the last 30 days: given, late or not given.</string>
+    <string name="log_open">Open history</string>
+    <string name="log_empty">No doses yet.</string>
+    <string name="log_given">Given</string>
+    <string name="log_late">Given late</string>
+    <string name="log_not_given">Not given</string>
+    <string name="log_assumed">Counted as given, not confirmed</string>
+
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_help">Notifications and a loud alarm when a dose is not marked given.</string>
+    <string name="reminders_setup">Set up alerts</string>
+
+    <string name="about_title">About</string>
+    <string name="about_disclaimer">MedApp helps you keep track of medicines and stock. It does not give medical advice. Always follow your doctor’s instructions.</string>
+    <string name="about_privacy">Everything stays on this phone. There is no account, no ads, and nothing is sent over the internet. If Android backup is on, your phone may keep a copy in your own Google account.</string>
+    <string name="delete_all">Delete all data</string>
+    <string name="delete_all_title">Delete everything?</string>
+    <string name="delete_all_message">All medicines, doses, stock records and people are erased from this phone. This cannot be undone. Save a backup file first if you may need them.</string>
+    <string name="delete_all_done">Everything was deleted.</string>
+    <string name="generic_not_found">Not in the list. Keep typing the name yourself.</string>
+
     <string name="alarm_channel_name">Missed dose alarm</string>
     <string name="alarm_title">Medicine not marked as given</string>
     <string name="alarm_check">Check that it has not already been given.</string>

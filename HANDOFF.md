@@ -167,3 +167,13 @@ Decisions
 - Simple mode: text 25 percent larger, no bottom bar; Today has a menu button that opens More (where it is turned off).
 - Backup: one JSON file (format 1) with people, medicines, times, dose logs and stock ledger. Restore replaces everything in one transaction; an unreadable file changes nothing.
 - Permissions in the manifest (notifications, exact alarm, full-screen) are unchanged for now; review before Play (Stage 6).
+
+## 0.7.0 release candidate (database version 6, code 9)
+Not compiled or tested. Adds on top of 0.6.0:
+- Reminders switch in More (off by default, saved in DataStore `reminders_on`, loaded in `MedReminderApp.onCreate`; `object Reminders` replaces the old constant). When on, "Set up alerts" opens the old Setup screen (route `setup`). All Stage 3 alarm code is unchanged and still untested.
+- History screen (route `history`, opened from More): last 30 days of doses for the chosen person: Given, Given late (confirmed more than 30 min after the dose time), Not given, Counted as given.
+- More > About: medical disclaimer, privacy text, "Delete all data" (replaces the database with one blank person, resets the chosen person).
+- Generic-name field says "Not in the list. Keep typing" when nothing matches (manual entry always works).
+- `allowBackup="true"`: Android's own backup may copy app data to the user's Google account.
+- Release signing from `keystore.properties` (git-ignored); unit tests for the schedule and days-of-stock maths (`./gradlew test`); `tools/rename_package.py`; `PRIVACY_POLICY.md`; `PLAY_RELEASE.md`.
+Not built: Google sign-in and Drive sync (needs the owner's Google Cloud OAuth setup and extra libraries; the backup file and Android backup cover it), CDCI medicine database search (needs the owner's data download; India-only licence).
